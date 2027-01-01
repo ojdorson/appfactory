@@ -5,6 +5,7 @@
 #include <Window.h>
 
 
+class BRadioButton;
 class BStringView;
 
 
@@ -21,6 +22,8 @@ private:
 			void				_Show(const char* problem = NULL);
 
 			BStringView*		fCurrent;
+			BRadioButton*		fList;
+			BRadioButton*		fRing;
 };
 
 

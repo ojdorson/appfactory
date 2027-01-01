@@ -2,7 +2,14 @@
 
 #include <Application.h>
 #include <Button.h>
+#include <Bitmap.h>
+#include <DataIO.h>
+#include <RadioButton.h>
+#include <Resources.h>
+#include <TranslationUtils.h>
+#include <View.h>
 #include <Catalog.h>
+#include <Directory.h>
 #include <Entry.h>
 #include <File.h>
 #include <FindDirectory.h>
@@ -15,12 +22,15 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #undef B_TRANSLATION_CONTEXT
 #define B_TRANSLATION_CONTEXT "Shortcut"
 
 
 static const uint32 kClear = 'sclr';
+static const uint32 kChooseList = 'slst';
+static const uint32 kChooseRing = 'srng';
 // in the order the Shortcuts add-on keeps them
 static const uint32 kModifiers[] = { B_SHIFT_KEY, B_CONTROL_KEY, B_COMMAND_KEY, B_OPTION_KEY };
 static const int32 kModifierCount = 4;
@@ -54,6 +64,28 @@ ReadSettings(BMessage& settings)
 	if (file.InitCheck() != B_OK)
 		return file.InitCheck();
 	return settings.Unflatten(&file);
+}
+
+
+static BPath
+StylePath()
+{
+	BPath path;
+	find_directory(B_USER_SETTINGS_DIRECTORY, &path);
+	path.Append("AppFactory/launcher");
+	return path;
+}
+
+
+// "--menu" for the list, "--ring" for the ring
+static BString
+SavedOption()
+{
+	BFile file(StylePath().Path(), B_READ_ONLY);
+	char text[16] = "";
+	ssize_t size = file.Read(text, sizeof(text) - 1);
+	text[size > 0 ? size : 0] = '\0';
+	return BString(text) == "--ring" ? "--ring" : "--menu";
 }
 
 
@@ -131,6 +163,19 @@ KeyName(int32 key)
 }
 
 
+static bool
+RingChosen()
+{
+	BMessage settings, spec;
+	ReadSettings(settings);
+	for (int32 i = 0; settings.FindMessage("spec", i, &spec) == B_OK; i++) {
+		if (IsOurs(spec))
+			return BString(spec.GetString("command", "")).EndsWith("--ring");
+	}
+	return SavedOption() == "--ring";
+}
+
+
 static BString
 CurrentKeys()
 {
@@ -177,9 +222,27 @@ MakeSpec(const char* program, const char* option, int32 key, uint32 modifiers)
 	BMessage actuator;
 	actuator.AddString("class", "LaunchCommandActuator");
 	actuator.AddString("largv", program);
-	actuator.AddString("largv", "--menu");
+	actuator.AddString("largv", option);
 	spec.AddMessage("act", &actuator);
 	return spec;
+}
+
+
+// written beside it and renamed, so a failure can't truncate it
+static status_t
+WriteSettings(const BMessage& settings)
+{
+	BPath path = SettingsPath();
+	BString temporary(path.Path());
+	temporary << ".new";
+	BFile file(temporary, B_WRITE_ONLY | B_CREATE_FILE | B_ERASE_FILE);
+	status_t status = file.InitCheck();
+	if (status == B_OK)
+		status = settings.Flatten(&file);
+	file.Unset();
+	if (status == B_OK && rename(temporary, path.Path()) != 0)
+		status = B_ERROR;
+	return status;
 }
 
 
@@ -192,12 +255,12 @@ SetKeys(int32 key, uint32 modifiers)
 	if (status != B_OK)
 		return status;
 
-	// a launcher set to the ring stays the ring
-	const char* option = "--menu";
+	// the entry keeps the kind of launcher it had
+	BString option = SavedOption();
 	for (int32 i = 0; settings.FindMessage("spec", i, &spec) == B_OK; i++) {
 		if (IsOurs(spec)) {
-			if (BString(spec.GetString("command", "")).EndsWith("--ring"))
-				option = "--ring";
+			option = BString(spec.GetString("command", "")).EndsWith("--ring")
+				? "--ring" : "--menu";
 			settings.RemoveData("spec", i--);
 		} else if (key >= 0 && SameKeys(spec, key, modifiers))
 			return B_NAME_IN_USE;
@@ -208,23 +271,97 @@ SetKeys(int32 key, uint32 modifiers)
 		status = be_app->GetAppInfo(&info);
 		if (status != B_OK)
 			return status;
-		BMessage ours = MakeSpec(BPath(&info.ref).Path(), option, key, modifiers);
+		BMessage ours = MakeSpec(BPath(&info.ref).Path(), option.String(), key, modifiers);
 		settings.AddMessage("spec", &ours);
 	}
 
-	// written beside it and renamed, so a failure can't truncate it
-	BPath path = SettingsPath();
-	BString temporary(path.Path());
-	temporary << ".new";
-	BFile file(temporary, B_WRITE_ONLY | B_CREATE_FILE | B_ERASE_FILE);
-	status = file.InitCheck();
-	if (status == B_OK)
-		status = settings.Flatten(&file);
-	file.Unset();
-	if (status == B_OK && rename(temporary, path.Path()) != 0)
-		status = B_ERROR;
-	return status;
+	return WriteSettings(settings);
 }
+
+
+// the keys stay; the entry opens the other kind of launcher
+static status_t
+SetOption(const char* option)
+{
+	BPath path = StylePath();
+	BPath folder;
+	path.GetParent(&folder);
+	create_directory(folder.Path(), 0755);
+	BFile saved(path.Path(), B_WRITE_ONLY | B_CREATE_FILE | B_ERASE_FILE);
+	status_t status = saved.InitCheck();
+	if (status == B_OK)
+		status = saved.Write(option, strlen(option)) < 0 ? B_ERROR : B_OK;
+	if (status != B_OK)
+		return status;
+
+	BMessage settings, spec;
+	status = ReadSettings(settings);
+	if (status != B_OK)
+		return status;
+	bool changed = false;
+	for (int32 i = 0; settings.FindMessage("spec", i, &spec) == B_OK; i++) {
+		if (!IsOurs(spec))
+			continue;
+		BString command(spec.GetString("command", ""));
+		command.Truncate(command.FindLast(' ') + 1);
+		command << option;
+		BMessage actuator;
+		spec.FindMessage("act", &actuator);
+		spec.ReplaceString("command", command);
+		actuator.ReplaceString("largv", 1, option);
+		spec.ReplaceMessage("act", &actuator);
+		settings.ReplaceMessage("spec", i, &spec);
+		changed = true;
+	}
+	return changed ? WriteSettings(settings) : B_OK;
+}
+
+
+// a picture of one kind of launcher; a click chooses it
+class Preview : public BView {
+public:
+	Preview(int32 resource, uint32 what)
+		:
+		BView("preview", B_WILL_DRAW),
+		fWhat(what),
+		fBitmap(NULL)
+	{
+		size_t size;
+		const void* data = BApplication::AppResources()->LoadResource(B_RAW_TYPE, resource,
+			&size);
+		if (data != NULL) {
+			BMemoryIO stream(data, size);
+			fBitmap = BTranslationUtils::GetBitmap(&stream);
+		}
+		BSize picture = fBitmap != NULL ? fBitmap->Bounds().Size() : BSize(0, 0);
+		SetExplicitMinSize(BSize(picture.width + 3, picture.height + 3));
+		SetExplicitMaxSize(BSize(picture.width + 3, picture.height + 3));
+		SetViewUIColor(B_PANEL_BACKGROUND_COLOR);
+	}
+
+	~Preview()
+	{
+		delete fBitmap;
+	}
+
+	virtual void Draw(BRect)
+	{
+		if (fBitmap == NULL)
+			return;
+		DrawBitmap(fBitmap, BPoint(1, 1));
+		SetHighColor(tint_color(ui_color(B_PANEL_BACKGROUND_COLOR), B_DARKEN_2_TINT));
+		StrokeRect(BRect(0, 0, fBitmap->Bounds().Width() + 2, fBitmap->Bounds().Height() + 2));
+	}
+
+	virtual void MouseDown(BPoint)
+	{
+		Window()->PostMessage(fWhat);
+	}
+
+private:
+	uint32		fWhat;
+	BBitmap*	fBitmap;
+};
 
 
 ShortcutWindow::ShortcutWindow()
@@ -237,6 +374,10 @@ ShortcutWindow::ShortcutWindow()
 	fCurrent->SetExplicitMinSize(BSize(be_plain_font->Size() * 28, B_SIZE_UNSET));
 	fCurrent->SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, B_SIZE_UNSET));
 
+	fList = new BRadioButton("list", B_TRANSLATE("List"), new BMessage(kChooseList));
+	fRing = new BRadioButton("ring", B_TRANSLATE("Ring"), new BMessage(kChooseRing));
+	(RingChosen() ? fRing : fList)->SetValue(B_CONTROL_ON);
+
 	BLayoutBuilder::Group<>(this, B_VERTICAL)
 		.SetInsets(B_USE_WINDOW_INSETS)
 		.Add(new BStringView("ask",
@@ -244,6 +385,19 @@ ShortcutWindow::ShortcutWindow()
 		.AddGroup(B_HORIZONTAL)
 			.Add(fCurrent)
 			.Add(new BButton(B_TRANSLATE("Clear"), new BMessage(kClear)))
+		.End()
+		.AddStrut(B_USE_DEFAULT_SPACING)
+		.Add(new BStringView("kind", B_TRANSLATE("What it looks like:")))
+		.AddGroup(B_HORIZONTAL, B_USE_BIG_SPACING)
+			.AddGroup(B_VERTICAL, B_USE_HALF_ITEM_SPACING)
+				.Add(new Preview(100, kChooseList))
+				.Add(fList)
+				.AddGlue()
+			.End()
+			.AddGroup(B_VERTICAL, B_USE_HALF_ITEM_SPACING)
+				.Add(new Preview(101, kChooseRing))
+				.Add(fRing)
+			.End()
 		.End();
 
 	_Show();
@@ -288,6 +442,12 @@ ShortcutWindow::MessageReceived(BMessage* message)
 	if (message->what == kClear) {
 		SetKeys(-1, 0);
 		_Show();
+	} else if (message->what == kChooseList || message->what == kChooseRing) {
+		bool ring = message->what == kChooseRing;
+		fList->SetValue(ring ? B_CONTROL_OFF : B_CONTROL_ON);
+		fRing->SetValue(ring ? B_CONTROL_ON : B_CONTROL_OFF);
+		if (SetOption(ring ? "--ring" : "--menu") != B_OK)
+			_Show(B_TRANSLATE("The shortcut could not be saved."));
 	} else
 		BWindow::MessageReceived(message);
 }
