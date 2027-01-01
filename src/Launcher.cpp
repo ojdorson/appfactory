@@ -133,6 +133,9 @@ public:
 
 	virtual void MouseDown(BPoint where)
 	{
+		// only the main button chooses
+		if ((Window()->CurrentMessage()->GetInt32("buttons", 0) & B_PRIMARY_MOUSE_BUTTON) == 0)
+			return;
 		fDown = _RowAt(where);
 		if (fDown >= 0) {
 			Select(fDown);

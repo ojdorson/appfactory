@@ -266,6 +266,9 @@ public:
 	virtual void MouseDown(BPoint where)
 	{
 		_Touch();
+		// only the main button chooses or drags
+		if ((Window()->CurrentMessage()->GetInt32("buttons", 0) & B_PRIMARY_MOUSE_BUTTON) == 0)
+			return;
 		fDown = _ItemAt(where);
 		fStart = where;
 		if (fDown >= 0) {
