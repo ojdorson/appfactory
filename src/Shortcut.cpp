@@ -390,15 +390,18 @@ ShortcutWindow::ShortcutWindow()
 		.Add(new BStringView("kind", B_TRANSLATE("What it looks like:")))
 		.AddGroup(B_HORIZONTAL, B_USE_BIG_SPACING)
 			.AddGroup(B_VERTICAL, B_USE_HALF_ITEM_SPACING)
-				.Add(new Preview(100, kChooseList))
 				.Add(fList)
+				.Add(new Preview(100, kChooseList))
 				.AddGlue()
 			.End()
 			.AddGroup(B_VERTICAL, B_USE_HALF_ITEM_SPACING)
-				.Add(new Preview(101, kChooseRing))
 				.Add(fRing)
+				.Add(new Preview(101, kChooseRing))
 			.End()
-		.End();
+		.End()
+		.AddStrut(B_USE_DEFAULT_SPACING)
+		.Add(new BStringView("more",
+			B_TRANSLATE("For a full-featured, configurable launcher, check App Factory's GitHub page.")));
 
 	_Show();
 	CenterOnScreen();
