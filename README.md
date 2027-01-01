@@ -19,6 +19,8 @@ for its in-app sites, from your Firefox profile.
 around the pointer. Type part of a name to narrow the apps, and press Enter. "Group apps in a Deskbar
 folder" keeps your apps in a submenu of their own.
 
+![The ring launcher](docs/screenshots/ring.png)
+
 "From site" now also reads a site's web app manifest and uses Google's own icons for its apps.
 "New app defaults" sets what a new app starts with, and `AppFactory --create <address>` makes an
 app from a terminal.

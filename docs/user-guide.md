@@ -64,6 +64,8 @@ Backspace corrects it and Enter opens the highlighted app. The arrow keys move t
 highlight. Drag an app onto another square to put it where you want it; the places are kept.
 Esc closes the ring.
 
+![The ring](screenshots/ring.png)
+
 App Factory doesn't need to be running for your apps to work. It does need to stay where
 you installed it.
 
