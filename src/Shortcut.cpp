@@ -3,7 +3,6 @@
 #include <Application.h>
 #include <Button.h>
 #include <Bitmap.h>
-#include <CheckBox.h>
 #include <DataIO.h>
 #include <RadioButton.h>
 #include <Resources.h>
@@ -25,14 +24,11 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "Handover.h"
-
 #undef B_TRANSLATION_CONTEXT
 #define B_TRANSLATION_CONTEXT "Shortcut"
 
 
 static const uint32 kClear = 'sclr';
-static const uint32 kHandover = 'shov';
 static const uint32 kChooseList = 'slst';
 static const uint32 kChooseRing = 'srng';
 // in the order the Shortcuts add-on keeps them
@@ -382,13 +378,6 @@ ShortcutWindow::ShortcutWindow()
 	fRing = new BRadioButton("ring", B_TRANSLATE("Ring"), new BMessage(kChooseRing));
 	(RingChosen() ? fRing : fList)->SetValue(B_CONTROL_ON);
 
-	fHandover = new BCheckBox("handover", B_TRANSLATE("Use RadLauncher when it is installed"),
-		new BMessage(kHandover));
-	fHandover->SetValue(HandoverEnabled() ? B_CONTROL_ON : B_CONTROL_OFF);
-	if (!RadLauncherInstalled()) {
-		fHandover->SetLabel(B_TRANSLATE("Use RadLauncher when it is installed (it is not)"));
-	}
-
 	BLayoutBuilder::Group<>(this, B_VERTICAL)
 		.SetInsets(B_USE_WINDOW_INSETS)
 		.Add(new BStringView("ask",
@@ -411,7 +400,6 @@ ShortcutWindow::ShortcutWindow()
 			.End()
 		.End()
 		.AddStrut(B_USE_DEFAULT_SPACING)
-		.Add(fHandover)
 		.Add(new BStringView("more",
 			B_TRANSLATE("For a full-featured, configurable launcher, check App Factory's GitHub page.")));
 
@@ -457,8 +445,6 @@ ShortcutWindow::MessageReceived(BMessage* message)
 	if (message->what == kClear) {
 		SetKeys(-1, 0);
 		_Show();
-	} else if (message->what == kHandover) {
-		SetHandoverEnabled(fHandover->Value() == B_CONTROL_ON);
 	} else if (message->what == kChooseList || message->what == kChooseRing) {
 		bool ring = message->what == kChooseRing;
 		fList->SetValue(ring ? B_CONTROL_OFF : B_CONTROL_ON);

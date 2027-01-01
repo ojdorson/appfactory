@@ -5,7 +5,6 @@
 #include <Window.h>
 
 
-class BCheckBox;
 class BRadioButton;
 class BStringView;
 
@@ -25,7 +24,6 @@ private:
 			BStringView*		fCurrent;
 			BRadioButton*		fList;
 			BRadioButton*		fRing;
-			BCheckBox*			fHandover;
 };
 
 

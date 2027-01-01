@@ -11,7 +11,6 @@
 #include "Icon.h"
 #include "MainWindow.h"
 #include "Tray.h"
-#include "Handover.h"
 #include "Launcher.h"
 #include "Ring.h"
 
@@ -44,15 +43,6 @@ public:
 		}
 		if (argc == 2 && (strcmp(argv[1], "--menu") == 0 || strcmp(argv[1], "--ring") == 0)) {
 			fLaunched = true;
-			// RadLauncher takes over the keys when it is installed
-			if (HandoverEnabled() && RadLauncherInstalled()) {
-				const char* arguments[] = { "--ring" };
-				be_roster->Launch(kRadLauncher, 1, arguments);
-				LaunchLog("handed over to RadLauncher");
-				if (CountWindows() == 0 && !fLauncherOpen)
-					PostMessage(B_QUIT_REQUESTED);
-				return;
-			}
 			// one at a time; it closes itself when it loses focus
 			if (!fLauncherOpen) {
 				fLauncherOpen = true;
