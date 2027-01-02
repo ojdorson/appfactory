@@ -42,6 +42,7 @@ struct Site {
 	static	bool				IsDefaultName(const BString& name);
 	static	bool				Grouped();
 	static	void				SetGrouped(bool grouped);
+	static	void				RenameOldGroup();
 	static	bool				Load(const char* id, Site& site);
 	static	Site				Create();
 	// what a new app starts with

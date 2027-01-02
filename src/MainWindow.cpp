@@ -24,12 +24,11 @@
 #include <unistd.h>
 
 #include "AddonsWindow.h"
-#include "DefaultsWindow.h"
+#include "Preferences.h"
 #include "Icon.h"
 #include "KeepWindow.h"
 #include "Login.h"
 #include "OpenGuide.h"
-#include "Shortcut.h"
 #include "Tray.h"
 
 #undef B_TRANSLATION_CONTEXT
@@ -47,11 +46,8 @@ static const uint32 kFetched = 'ftcd';
 static const uint32 kLogin = 'lgin';
 static const uint32 kAddons = 'adon';
 static const uint32 kKeep = 'keep';
-static const uint32 kGroup = 'grup';
-static const uint32 kTray = 'tray';
 static const uint32 kGuide = 'guid';
-static const uint32 kShortcut = 'scut';
-static const uint32 kDefaults = 'dfts';
+static const uint32 kPreferences = 'pref';
 
 
 class SiteItem : public BListItem {
@@ -223,10 +219,7 @@ MainWindow::MainWindow()
 			.AddItem(B_TRANSLATE("About App Factory"), B_ABOUT_REQUESTED).GetItem(about)
 			.AddItem(B_TRANSLATE("User guide"), kGuide)
 			.AddSeparator()
-			.AddItem(B_TRANSLATE("Show in Deskbar tray"), kTray).GetItem(fTrayItem)
-			.AddItem(B_TRANSLATE("Group apps in a Deskbar folder"), kGroup).GetItem(fGroupItem)
-			.AddItem(B_TRANSLATE("Launcher shortcut" B_UTF8_ELLIPSIS), kShortcut)
-			.AddItem(B_TRANSLATE("New app defaults" B_UTF8_ELLIPSIS), kDefaults)
+			.AddItem(B_TRANSLATE("Preferences" B_UTF8_ELLIPSIS), kPreferences, ',')
 			.AddSeparator()
 			.AddItem(B_TRANSLATE("Quit"), B_QUIT_REQUESTED, 'Q')
 		.End()
@@ -292,15 +285,6 @@ MainWindow::MainWindow()
 MainWindow::~MainWindow()
 {
 	delete fPanel;
-}
-
-
-// the tray item can be removed from its own menu, so look each time
-void
-MainWindow::MenusBeginning()
-{
-	fTrayItem->SetMarked(TrayShown());
-	fGroupItem->SetMarked(Site::Grouped());
 }
 
 
@@ -595,12 +579,14 @@ MainWindow::MessageReceived(BMessage* message)
 				(new AddonsWindow(*site))->Show();
 			break;
 
-		case kShortcut:
-			(new ShortcutWindow())->Show();
-			break;
-
-		case kDefaults:
-			(new DefaultsWindow())->Show();
+		case kPreferences:
+			if (fPreferences.IsValid())
+				fPreferences.SendMessage(B_SET_PROPERTY);
+			else {
+				PreferencesWindow* window = new PreferencesWindow(BMessenger(this));
+				fPreferences = BMessenger(window);
+				window->Show();
+			}
 			break;
 
 		case kGuide:
@@ -610,12 +596,12 @@ MainWindow::MessageReceived(BMessage* message)
 			}
 			break;
 
-		case kGroup:
+		case kMsgGroup:
 			_Apply();
 			Site::SetGrouped(!Site::Grouped());
 			break;
 
-		case kTray:
+		case kMsgTray:
 			TrayShow(!TrayShown());
 			break;
 

@@ -27,16 +27,16 @@ The **Website** menu has the same actions, with **Alt+N** for **New** and
 ## Opening your apps
 
 New apps are listed with your other applications; untick **Add to Deskbar's Applications menu** to
-leave one out. **Group apps in a Deskbar folder** in the **App** menu keeps them together in
-a **Web apps** submenu there.
+leave one out. **Group the apps in a Deskbar folder** in **Preferences** (**App** menu) keeps them together
+in an **AppFactory** submenu there.
 
-**Show in Deskbar tray** in the **App** menu adds one App Factory icon to the Deskbar
+**Show App Factory in the Deskbar tray** in **Preferences** adds one App Factory icon to the Deskbar
 tray. Click it for a menu of all your apps; **App Factory…** opens the main window and
 **Remove from Deskbar** takes the icon away.
 
 ![The tray menu](screenshots/tray-menu.png)
 
-**Launcher shortcut…**, also in the **App** menu, sets keys that open a launcher at the
+**Preferences** also has the launcher shortcut (**Change…**). It sets keys that open a launcher at the
 mouse pointer, from anywhere: your apps as icons around the pointer (see The ring, below).
 
 A key that types or edits needs Ctrl, Alt or Win with it. Keys such as F1 to F12, Home,
@@ -69,7 +69,7 @@ you installed it.
 
 ## New apps
 
-**New app defaults…** in the **App** menu sets the link and toolbar options and the Deskbar
+**New apps** in **Preferences** sets the link and toolbar options and the Deskbar
 entry that a new app starts with. Apps you have already made keep their own.
 
 From a terminal, `AppFactory --create <address> [name]` makes an app without the window, with

@@ -156,6 +156,13 @@ CurrentKeys()
 }
 
 
+BString
+LauncherKeys()
+{
+	return CurrentKeys();
+}
+
+
 static BMessage
 MakeSpec(const char* program, const char* option, int32 key, uint32 modifiers)
 {

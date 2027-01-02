@@ -103,7 +103,8 @@ WriteFile(const BPath& path, const BString& data)
 }
 
 
-static const char* kGroupName = "Web apps";
+static const char* kGroupName = "AppFactory";
+static const char* kOldGroupName = "Web apps";
 
 
 static BPath
@@ -158,6 +159,17 @@ bool
 Site::Grouped()
 {
 	return BEntry(GroupMarker().Path()).Exists();
+}
+
+
+// the folder used to be called "Web apps"
+void
+Site::RenameOldGroup()
+{
+	BPath menu = UserPath(B_USER_DESKBAR_DIRECTORY, "Applications");
+	BEntry old(BPath(menu.Path(), kOldGroupName).Path());
+	if (Grouped() && old.IsDirectory() && !BEntry(BPath(menu.Path(), kGroupName).Path()).Exists())
+		old.Rename(kGroupName);
 }
 
 

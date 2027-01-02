@@ -1,6 +1,7 @@
 #ifndef MAIN_WINDOW_H
 #define MAIN_WINDOW_H
 
+#include <Messenger.h>
 #include <String.h>
 #include <Window.h>
 
@@ -23,7 +24,6 @@ public:
 
 	virtual	void			MessageReceived(BMessage* message);
 	virtual	bool			QuitRequested();
-	virtual	void			MenusBeginning();
 
 private:
 			Site*			_Selected();
@@ -54,8 +54,7 @@ private:
 			BMenuItem*		fChooseItem;
 			BMenuItem*		fFetchItem;
 			BMenuItem*		fRemoveItem;
-			BMenuItem*		fTrayItem;
-			BMenuItem*		fGroupItem;
+			BMessenger		fPreferences;
 			BFilePanel*		fPanel;
 };
 

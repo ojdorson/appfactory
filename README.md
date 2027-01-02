@@ -14,12 +14,12 @@ addons.mozilla.org. They are installed the next time the app starts.
 "Use existing Firefox login" copies the saved passwords and cookies for that site, and
 for its in-app sites, from your Firefox profile.
 
-"Show in Deskbar tray" adds a menu of your apps to the Deskbar, and
-"Launcher shortcut" sets keys that open a ring of your apps around the pointer. Type part of a name to narrow the apps, and press Enter. [RadLauncher](https://github.com/ojdorson/radlauncher) is a fuller launcher that shows the same apps and can share the key. "Group apps in a Deskbar
-folder" keeps your apps in a submenu of their own.
+Preferences (in the App menu) has "Show App Factory in the Deskbar tray", which adds a menu of your apps to the Deskbar, and
+the launcher shortcut, which sets keys that open a ring of your apps around the pointer. Type part of a name to narrow the apps, and press Enter. [RadLauncher](https://github.com/ojdorson/radlauncher) is a fuller launcher that shows the same apps and can share the key. "Group the apps in a Deskbar
+folder" keeps your apps in a submenu of their own, called AppFactory.
 
 "From site" now also reads a site's web app manifest and uses Google's own icons for its apps.
-"New app defaults" sets what a new app starts with, and `AppFactory --create <address>` makes an
+"New apps" in Preferences sets what a new app starts with, and `AppFactory --create <address>` makes an
 app from a terminal.
 
 Needs Firefox, which the apps run from where it is installed; each one adds

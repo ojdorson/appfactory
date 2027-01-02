@@ -13,6 +13,7 @@
 #include "Tray.h"
 #include "Launcher.h"
 #include "Ring.h"
+#include "Site.h"
 #include "Shortcut.h"
 
 #undef B_TRANSLATION_CONTEXT
@@ -73,6 +74,7 @@ public:
 	virtual void ReadyToRun()
 	{
 		UseRingEntry();
+		Site::RenameOldGroup();
 		if (fLauncherOpen)
 			return;
 		if (fLaunched)
