@@ -231,7 +231,7 @@ public:
 		if (label.IsEmpty() && fCurrent >= 0)
 			label = fItems[fCurrent].name;
 		else if (label.IsEmpty())
-			label = "App Factory";
+			label = "AppFactory";
 		SetFontSize(be_plain_font->Size() * 0.85f);
 		BRect middle(_CellFor(0, 0));
 		TruncateString(&label, B_TRUNCATE_END, middle.Width() - 8);
@@ -577,7 +577,7 @@ private:
 
 RingWindow::RingWindow()
 	:
-	BWindow(BRect(0, 0, 100, 100), "App Factory", B_BORDERED_WINDOW_LOOK,
+	BWindow(BRect(0, 0, 100, 100), "AppFactory", B_BORDERED_WINDOW_LOOK,
 		B_NORMAL_WINDOW_FEEL,
 		B_NOT_RESIZABLE | B_NOT_ZOOMABLE | B_CLOSE_ON_ESCAPE | B_CURRENT_WORKSPACE),
 	fChoice(kMsgLauncherClosed)
@@ -594,7 +594,7 @@ RingWindow::RingWindow()
 			fView->Add(site.name, site.id, IconBitmap(site.IconPath(), size));
 	}
 	app_info info;
-	fView->Add("App Factory", "",
+	fView->Add("AppFactory", "",
 		be_app->GetAppInfo(&info) == B_OK ? IconBitmap(BPath(&info.ref), size) : NULL);
 	BMessage saved;
 	BPath slots;

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>App Factory user guide</title>
+<title>AppFactory user guide</title>
 <style>
 body { font-family: sans-serif; line-height: 1.5; margin: 0; color: #222; }
 main { max-width: 46em; margin: 0 auto; padding: 1em 1.5em 3em; }
@@ -24,9 +24,9 @@ nav ul { margin: .3em 0; padding-left: 1.2em; columns: 2; }
 </head>
 <body>
 <main>
-<h1>App Factory user guide</h1>
-<p>App Factory turns a web site into an app of its own on Haiku, with its own name, icon, logins and settings. The apps run on the Firefox you have installed.</p>
-<p class="pic"><img src="screenshots/main-window.png" alt="App Factory&#x27;s main window"></p>
+<h1>AppFactory user guide</h1>
+<p>AppFactory turns a web site into an app of its own on Haiku, with its own name, icon, logins and settings. The apps run on the Firefox you have installed.</p>
+<p class="pic"><img src="screenshots/main-window.png" alt="AppFactory&#x27;s main window"></p>
 
 <nav>
 <strong>Contents</strong>
@@ -58,19 +58,19 @@ Click <strong>Open</strong>, or double-click it in the list.
 <p class="pic"><img src="screenshots/app-window.png" alt="The OpenStreetMap app"></p>
 <h2 id="opening-your-apps">Opening your apps</h2>
 <p>New apps are listed with your other applications; untick <strong>Add to Deskbar's Applications menu</strong> to leave one out. <strong>Group the apps in a Deskbar folder</strong> in <strong>Preferences</strong> (<strong>App</strong> menu) keeps them together in an <strong>AppFactory</strong> submenu there.</p>
-<p><strong>Show App Factory in the Deskbar tray</strong> in <strong>Preferences</strong> adds one App Factory icon to the Deskbar tray. Click it for a menu of all your apps; <strong>App Factory…</strong> opens the main window and <strong>Remove from Deskbar</strong> takes the icon away.</p>
+<p><strong>Show AppFactory in the Deskbar tray</strong> in <strong>Preferences</strong> adds one AppFactory icon to the Deskbar tray. Click it for a menu of all your apps; <strong>AppFactory…</strong> opens the main window and <strong>Remove from Deskbar</strong> takes the icon away.</p>
 <p class="pic"><img src="screenshots/tray-menu.png" alt="The tray menu"></p>
 <p><strong>Preferences</strong> also has the launcher shortcut (<strong>Change…</strong>). It sets keys that open a launcher at the mouse pointer, from anywhere: your apps as icons around the pointer (see The ring, below).</p>
-<p>A key that types or edits needs Ctrl, Alt or Win with it. Keys such as F1 to F12, Home, End or a media key work on their own. A key another shortcut already uses never reaches App Factory, so nothing happens when you press it. <strong>Clear</strong> removes yours.</p>
-<p>The shortcut is an ordinary entry in Haiku's <strong>Shortcuts</strong> preferences, running <code>AppFactory --ring</code>, so you can change it there too. Close Shortcuts first if you set it in App Factory.</p>
-<p><a href="https://github.com/ojdorson/radlauncher">RadLauncher</a> is a fuller launcher with the same look: pools of apps, folders, terminal sessions and scripts, each with its own key. It shows your App Factory apps as a pool of their own, and can use the same key. If it takes the key, the window shows that RadLauncher has it, and pressing new keys there gives App Factory a key of its own.</p>
+<p>A key that types or edits needs Ctrl, Alt or Win with it. Keys such as F1 to F12, Home, End or a media key work on their own. A key another shortcut already uses never reaches AppFactory, so nothing happens when you press it. <strong>Clear</strong> removes yours.</p>
+<p>The shortcut is an ordinary entry in Haiku's <strong>Shortcuts</strong> preferences, running <code>AppFactory --ring</code>, so you can change it there too. Close Shortcuts first if you set it in AppFactory.</p>
+<p><a href="https://github.com/ojdorson/radlauncher">RadLauncher</a> is a fuller launcher with the same look: pools of apps, folders, terminal sessions and scripts, each with its own key. It shows your AppFactory apps as a pool of their own, and can use the same key. If it takes the key, the window shows that RadLauncher has it, and pressing new keys there gives AppFactory a key of its own.</p>
 <h3 id="the-ring">The ring</h3>
 <p><code>AppFactory --ring</code> opens the apps as icons around the mouse pointer, on a dark panel: eight in the first ring, sixteen in the next, with the middle left empty for the pointer. Click an icon to open its app, or press <strong>1</strong> to <strong>9</strong> to open one of the first nine. Type part of a name and the other icons dim while the first match is highlighted and tinted; Backspace corrects it and Enter opens the highlighted app. The arrow keys move the highlight. Drag an app onto another place to put it where you want it; the places are kept. Esc closes the ring.</p>
 <p class="pic"><img src="screenshots/ring.png" alt="The ring"></p>
-<p>App Factory doesn't need to be running for your apps to work. It does need to stay where you installed it.</p>
+<p>AppFactory doesn't need to be running for your apps to work. It does need to stay where you installed it.</p>
 <h2 id="new-apps">New apps</h2>
 <p><strong>New apps</strong> in <strong>Preferences</strong> sets the link and toolbar options and the Deskbar entry that a new app starts with. Apps you have already made keep their own.</p>
-<p>From a terminal, <code>AppFactory --create &lt;address&gt; [name]</code> makes an app without the window, with the site's icon and name unless you give a name. An open App Factory window shows it in the list.</p>
+<p>From a terminal, <code>AppFactory --create &lt;address&gt; [name]</code> makes an app without the window, with the site's icon and name unless you give a name. An open AppFactory window shows it in the list.</p>
 <h2 id="links">Links</h2>
 <p><strong>Same-site links open in</strong> a new window or a new tab, when the site asks for one.</p>
 <p><strong>Links out of the app</strong> says where a new window for another site goes: Firefox, your preferred browser, or the app itself. A link to a site you have made an app for opens in that app instead.</p>
@@ -90,7 +90,7 @@ Click <strong>Open</strong>, or double-click it in the list.
 <h2 id="disk-space">Disk space</h2>
 <p>Each app adds under a megabyte, plus its own logins and history. Its cache is limited to 250 MB.</p>
 <h2 id="uninstalling">Uninstalling</h2>
-<p>Remove your apps here first, then uninstall App Factory in HaikuDepot or with <code>pkgman uninstall appfactory</code>. Apps you leave behind stay in the Deskbar menu but no longer open.</p>
+<p>Remove your apps here first, then uninstall AppFactory in HaikuDepot or with <code>pkgman uninstall appfactory</code>. Apps you leave behind stay in the Deskbar menu but no longer open.</p>
 </main>
 </body>
 </html>

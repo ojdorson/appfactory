@@ -1,9 +1,9 @@
-# App Factory user guide
+# AppFactory user guide
 
-App Factory turns a web site into an app of its own on Haiku, with its own name, icon,
+AppFactory turns a web site into an app of its own on Haiku, with its own name, icon,
 logins and settings. The apps run on the Firefox you have installed.
 
-![App Factory's main window](screenshots/main-window.png)
+![AppFactory's main window](screenshots/main-window.png)
 
 ## Quick start
 
@@ -30,8 +30,8 @@ New apps are listed with your other applications; untick **Add to Deskbar's Appl
 leave one out. **Group the apps in a Deskbar folder** in **Preferences** (**App** menu) keeps them together
 in an **AppFactory** submenu there.
 
-**Show App Factory in the Deskbar tray** in **Preferences** adds one App Factory icon to the Deskbar
-tray. Click it for a menu of all your apps; **App Factory…** opens the main window and
+**Show AppFactory in the Deskbar tray** in **Preferences** adds one AppFactory icon to the Deskbar
+tray. Click it for a menu of all your apps; **AppFactory…** opens the main window and
 **Remove from Deskbar** takes the icon away.
 
 ![The tray menu](screenshots/tray-menu.png)
@@ -41,16 +41,16 @@ mouse pointer, from anywhere: your apps as icons around the pointer (see The rin
 
 A key that types or edits needs Ctrl, Alt or Win with it. Keys such as F1 to F12, Home,
 End or a media key work on their own. A key another shortcut already uses never reaches
-App Factory, so nothing happens when you press it. **Clear** removes yours.
+AppFactory, so nothing happens when you press it. **Clear** removes yours.
 
 The shortcut is an ordinary entry in Haiku's **Shortcuts** preferences, running
 `AppFactory --ring`, so you can change it there too. Close Shortcuts first if you set it
-in App Factory.
+in AppFactory.
 
 [RadLauncher](https://github.com/ojdorson/radlauncher) is a fuller launcher with the same look:
 pools of apps, folders, terminal sessions and scripts, each with its own key. It shows your App
 Factory apps as a pool of their own, and can use the same key. If it takes the key, the window
-shows that RadLauncher has it, and pressing new keys there gives App Factory a key of its own.
+shows that RadLauncher has it, and pressing new keys there gives AppFactory a key of its own.
 
 ### The ring
 
@@ -64,7 +64,7 @@ Esc closes the ring.
 
 ![The ring](screenshots/ring.png)
 
-App Factory doesn't need to be running for your apps to work. It does need to stay where
+AppFactory doesn't need to be running for your apps to work. It does need to stay where
 you installed it.
 
 ## New apps
@@ -73,7 +73,7 @@ you installed it.
 entry that a new app starts with. Apps you have already made keep their own.
 
 From a terminal, `AppFactory --create <address> [name]` makes an app without the window, with
-the site's icon and name unless you give a name. An open App Factory window shows it in the list.
+the site's icon and name unless you give a name. An open AppFactory window shows it in the list.
 
 ## Links
 
@@ -123,6 +123,6 @@ Each app adds under a megabyte, plus its own logins and history. Its cache is li
 
 ## Uninstalling
 
-Remove your apps here first, then uninstall App Factory in HaikuDepot or with
+Remove your apps here first, then uninstall AppFactory in HaikuDepot or with
 `pkgman uninstall appfactory`. Apps you leave behind stay in the Deskbar menu but no longer
 open.

@@ -17,7 +17,7 @@ cp -a objects.*/AppFactory objects.*/libfactoryshim.so "$app/"
 strip "$app/AppFactory"
 xres -o "$app/AppFactory" objects.*/AppFactory.rsrc
 mimeset -f "$app/AppFactory"
-ln -s ../../../../apps/AppFactory/AppFactory "$stage/data/deskbar/menu/Applications/App Factory"
+ln -s ../../../../apps/AppFactory/AppFactory "$stage/data/deskbar/menu/Applications/AppFactory"
 cp README.md LICENSE docs/user-guide.md docs/index.html "$stage/documentation/packages/appfactory/"
 cp -r docs/screenshots "$stage/documentation/packages/appfactory/"
 cp packaging/PackageInfo "$stage/.PackageInfo"

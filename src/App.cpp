@@ -85,7 +85,7 @@ public:
 
 	virtual void AboutRequested()
 	{
-		BAboutWindow* about = new BAboutWindow(B_TRANSLATE_SYSTEM_NAME("App Factory"),
+		BAboutWindow* about = new BAboutWindow(B_TRANSLATE_SYSTEM_NAME("AppFactory"),
 			"application/x-vnd.OJDorson-AppFactory");
 		about->AddDescription(B_TRANSLATE("Turns web sites into apps of their own, running "
 			"on Firefox."));

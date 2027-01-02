@@ -159,7 +159,7 @@ CheckBox(const char* label)
 
 MainWindow::MainWindow()
 	:
-	BWindow(BRect(100, 100, 700, 450), B_TRANSLATE_SYSTEM_NAME("App Factory"),
+	BWindow(BRect(100, 100, 700, 450), B_TRANSLATE_SYSTEM_NAME("AppFactory"),
 		B_TITLED_WINDOW, B_AUTO_UPDATE_SIZE_LIMITS | B_QUIT_ON_WINDOW_CLOSE),
 	fPanel(NULL)
 {
@@ -216,7 +216,7 @@ MainWindow::MainWindow()
 	BMenuItem* about;
 	BLayoutBuilder::Menu<>(bar)
 		.AddMenu(B_TRANSLATE("App"))
-			.AddItem(B_TRANSLATE("About App Factory"), B_ABOUT_REQUESTED).GetItem(about)
+			.AddItem(B_TRANSLATE("About AppFactory"), B_ABOUT_REQUESTED).GetItem(about)
 			.AddItem(B_TRANSLATE("User guide"), kGuide)
 			.AddSeparator()
 			.AddItem(B_TRANSLATE("Preferences" B_UTF8_ELLIPSIS), kPreferences, ',')

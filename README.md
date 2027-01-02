@@ -1,4 +1,4 @@
-# App Factory
+# AppFactory
 
 Turns a web site into an app of its own on Haiku: its own name, icon, Deskbar
 entry, logins and settings. Each one is a site-specific browser (SSB). Links that open a new window on another site are
@@ -6,7 +6,7 @@ handed to your browser, or to the app for that site if you have made one. Sign-i
 it; "In-app sites" adds sign-in providers and other sites by hand. Links on the same site open in a new window or a new tab,
 as you choose.
 
-![App Factory's main window](docs/screenshots/main-window.png)
+![AppFactory's main window](docs/screenshots/main-window.png)
 
 "Use add-ons" gives an app the ones you tick from your Firefox, or one from its page on
 addons.mozilla.org. They are installed the next time the app starts.
@@ -14,7 +14,7 @@ addons.mozilla.org. They are installed the next time the app starts.
 "Use existing Firefox login" copies the saved passwords and cookies for that site, and
 for its in-app sites, from your Firefox profile.
 
-Preferences (in the App menu) has "Show App Factory in the Deskbar tray", which adds a menu of your apps to the Deskbar, and
+Preferences (in the App menu) has "Show AppFactory in the Deskbar tray", which adds a menu of your apps to the Deskbar, and
 the launcher shortcut, which sets keys that open a ring of your apps around the pointer. Type part of a name to narrow the apps, and press Enter. [RadLauncher](https://github.com/ojdorson/radlauncher) is a fuller launcher that shows the same apps and can share the key. "Group the apps in a Deskbar
 folder" keeps your apps in a submenu of their own, called AppFactory.
 

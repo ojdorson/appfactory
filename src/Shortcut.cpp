@@ -319,7 +319,7 @@ ShortcutWindow::ShortcutWindow()
 		layout->AddView(new BStringView("also", B_TRANSLATE("RadLauncher shows these apps as "
 			"a pool too, and can use this key.")));
 		layout->AddView(new BStringView("taken", B_TRANSLATE("If it takes the key, press new "
-			"keys here to give App Factory its own.")));
+			"keys here to give AppFactory its own.")));
 	} else {
 		layout->AddView(new BStringView("more", B_TRANSLATE("For pools of apps, terminal "
 			"sessions, scripts and more, there is RadLauncher:")));

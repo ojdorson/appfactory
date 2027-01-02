@@ -119,7 +119,7 @@ AppsMenu()
 	}
 	if (menu->CountItems() > 0)
 		menu->AddItem(new BSeparatorItem());
-	menu->AddItem(new BMenuItem(B_TRANSLATE("App Factory" B_UTF8_ELLIPSIS),
+	menu->AddItem(new BMenuItem(B_TRANSLATE("AppFactory" B_UTF8_ELLIPSIS),
 		new BMessage(kShow)));
 	return menu;
 }
@@ -159,7 +159,7 @@ public:
 	virtual void AttachedToWindow()
 	{
 		AdoptParentColors();
-		SetToolTip("App Factory");
+		SetToolTip("AppFactory");
 		entry_ref ref;
 		if (ProgramRef(ref) == B_OK)
 			fIcon = IconBitmap(BPath(&ref), Bounds().Width() + 1);

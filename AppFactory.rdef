@@ -8,7 +8,7 @@ resource app_version {
 	minor  = 0,
 	variety = B_APPV_FINAL,
 	internal = 0,
-	short_info = "App Factory",
+	short_info = "AppFactory",
 	long_info = "Web sites as apps of their own"
 };
 

@@ -56,14 +56,14 @@ Section(const char* label)
 
 PreferencesWindow::PreferencesWindow(const BMessenger& target)
 	:
-	BWindow(BRect(0, 0, 100, 100), B_TRANSLATE("App Factory preferences"),
+	BWindow(BRect(0, 0, 100, 100), B_TRANSLATE("AppFactory preferences"),
 		B_TITLED_WINDOW_LOOK, B_NORMAL_WINDOW_FEEL,
 		B_AUTO_UPDATE_SIZE_LIMITS | B_NOT_ZOOMABLE | B_CLOSE_ON_ESCAPE),
 	fTarget(target)
 {
 	float top = be_plain_font->Size() * 1.8f;
 
-	fTray = new BCheckBox("tray", B_TRANSLATE("Show App Factory in the Deskbar tray"),
+	fTray = new BCheckBox("tray", B_TRANSLATE("Show AppFactory in the Deskbar tray"),
 		new BMessage(kMsgTray));
 	fGroup = new BCheckBox("group", B_TRANSLATE("Group the apps in a Deskbar folder"),
 		new BMessage(kMsgGroup));
