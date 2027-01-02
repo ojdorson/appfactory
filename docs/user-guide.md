@@ -57,7 +57,7 @@ shows that RadLauncher has it, and pressing new keys there gives App Factory a k
 `AppFactory --ring` opens the apps as icons around the mouse pointer, on a dark panel: eight
 in the first ring, sixteen in the next, with the middle left empty for the pointer.
 Click an icon to open its app, or press **1** to **9** to open one of the first nine.
-Type part of a name and the other squares dim while the first match is highlighted and tinted;
+Type part of a name and the other icons dim while the first match is highlighted and tinted;
 Backspace corrects it and Enter opens the highlighted app. The arrow keys move the
 highlight. Drag an app onto another place to put it where you want it; the places are kept.
 Esc closes the ring.
