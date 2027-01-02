@@ -4,7 +4,7 @@
 
 #include <SupportDefs.h>
 
-class BBox;
+#include <Box.h>
 
 
 // The update check every app has: App > Check for updates, a quiet check every so often that

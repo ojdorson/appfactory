@@ -22,7 +22,7 @@
 
 
 // the package version, for the update check
-static const char* const kVersion = "1.0-5";
+static const char* const kVersion = "1.0.1-1";
 static const char* const kRepository = "ojdorson/appfactory";
 
 

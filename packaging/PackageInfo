@@ -1,5 +1,5 @@
 name			appfactory
-version			1.0-5
+version			1.0.1-1
 architecture	x86_64
 summary			"Turns web sites into apps of their own"
 description		"AppFactory gives a web site its own name, icon, logins and settings and runs it on Firefox, with a Deskbar tray menu and a keyboard launcher."
@@ -12,8 +12,8 @@ licenses {
 	"MIT"
 }
 provides {
-	appfactory = 1.0
-	app:AppFactory = 1.0
+	appfactory = 1.0.1
+	app:AppFactory = 1.0.1
 }
 requires {
 	haiku >= r1~beta6
