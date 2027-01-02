@@ -2,8 +2,8 @@ NAME = AppFactory
 TYPE = APP
 APP_MIME_SIG = application/x-vnd.OJDorson-AppFactory
 
-SRCS = src/App.cpp src/Site.cpp src/Icon.cpp src/Login.cpp src/MainWindow.cpp src/Addons.cpp src/AddonsWindow.cpp src/KeepWindow.cpp src/Tray.cpp src/Shortcut.cpp src/Preferences.cpp src/Ring.cpp
-LOCAL_INCLUDE_PATHS = shared
+SRCS = src/App.cpp src/Site.cpp src/Icon.cpp src/Login.cpp src/MainWindow.cpp src/Addons.cpp src/AddonsWindow.cpp src/KeepWindow.cpp src/Tray.cpp src/Shortcut.cpp src/Preferences.cpp src/Ring.cpp shared/updater/Updates.cpp shared/updater/Updater.cpp
+LOCAL_INCLUDE_PATHS = shared shared/updater
 RDEFS = AppFactory.rdef
 LIBS = be tracker translation localestub shared $(STDCPPLIBS)
 

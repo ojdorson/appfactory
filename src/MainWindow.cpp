@@ -25,6 +25,7 @@
 
 #include "AddonsWindow.h"
 #include "Preferences.h"
+#include "Updater.h"
 #include "Icon.h"
 #include "KeepWindow.h"
 #include "Login.h"
@@ -48,6 +49,7 @@ static const uint32 kAddons = 'adon';
 static const uint32 kKeep = 'keep';
 static const uint32 kGuide = 'guid';
 static const uint32 kPreferences = 'pref';
+static const uint32 kCheckUpdates = 'cupd';
 
 
 class SiteItem : public BListItem {
@@ -218,6 +220,7 @@ MainWindow::MainWindow()
 		.AddMenu(B_TRANSLATE("App"))
 			.AddItem(B_TRANSLATE("About AppFactory"), B_ABOUT_REQUESTED).GetItem(about)
 			.AddItem(B_TRANSLATE("User guide"), kGuide)
+			.AddItem(B_TRANSLATE("Check for updates" B_UTF8_ELLIPSIS), kCheckUpdates)
 			.AddSeparator()
 			.AddItem(B_TRANSLATE("Preferences" B_UTF8_ELLIPSIS), kPreferences, ',')
 			.AddSeparator()
@@ -587,6 +590,10 @@ MainWindow::MessageReceived(BMessage* message)
 				fPreferences = BMessenger(window);
 				window->Show();
 			}
+			break;
+
+		case kCheckUpdates:
+			Updater::CheckNow();
 			break;
 
 		case kGuide:

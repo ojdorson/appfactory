@@ -14,6 +14,7 @@
 #include "Shortcut.h"
 #include "Site.h"
 #include "Tray.h"
+#include "Updater.h"
 
 #undef B_TRANSLATION_CONTEXT
 #define B_TRANSLATION_CONTEXT "Preferences"
@@ -126,7 +127,8 @@ PreferencesWindow::PreferencesWindow(const BMessenger& target)
 		.SetInsets(B_USE_WINDOW_INSETS)
 		.Add(deskbar)
 		.Add(launcher)
-		.Add(fresh);
+		.Add(fresh)
+		.Add(Updater::PreferencesBox());
 	_Update();
 	CenterOnScreen();
 }

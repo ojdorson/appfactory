@@ -40,7 +40,7 @@ nav ul { margin: .3em 0; padding-left: 1.2em; columns: 2; }
 <li><a href="#add-ons">Add-ons</a></li>
 <li><a href="#removing-an-app">Removing an app</a></li>
 <li><a href="#disk-space">Disk space</a></li>
-<li><a href="#uninstalling">Uninstalling</a></li>
+<li><a href="#updating-and-uninstalling">Updating and uninstalling</a></li>
 </ul>
 </nav>
 <h2 id="quick-start">Quick start</h2>
@@ -89,8 +89,9 @@ Click <strong>Open</strong>, or double-click it in the list.
 <p>Select it and click <strong>−</strong> under the list. Quit the app first. Its logins and history go to the Trash.</p>
 <h2 id="disk-space">Disk space</h2>
 <p>Each app adds under a megabyte, plus its own logins and history. Its cache is limited to 250 MB.</p>
-<h2 id="uninstalling">Uninstalling</h2>
-<p>Remove your apps here first, then uninstall AppFactory in HaikuDepot or with <code>pkgman uninstall appfactory</code>. Apps you leave behind stay in the Deskbar menu but no longer open.</p>
+<h2 id="updating-and-uninstalling">Updating and uninstalling</h2>
+<p>AppFactory doesn't install updates itself. The first time it runs it asks whether to look for a newer version from time to time. <strong>App &gt; Check for updates</strong> asks right away. The quiet check runs every day, week or month, as you choose under <strong>Updates</strong> in Preferences, and shows one notification when a newer version is out; click it to open the download page. GitHub sees your internet address and the name and version of AppFactory, nothing else. New versions are on the <a href="https://github.com/ojdorson/appfactory/releases">releases page</a>. Double-click the downloaded .hpkg to install it, or use <code>pkgman install /path/to/the-downloaded.hpkg</code>.</p>
+<p>To uninstall, remove your apps here first, then uninstall AppFactory in HaikuDepot or with <code>pkgman uninstall appfactory</code>. Apps you leave behind stay in the Deskbar menu but no longer open.</p>
 </main>
 </body>
 </html>

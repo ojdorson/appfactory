@@ -15,9 +15,15 @@
 #include "Ring.h"
 #include "Site.h"
 #include "Shortcut.h"
+#include "Updater.h"
 
 #undef B_TRANSLATION_CONTEXT
 #define B_TRANSLATION_CONTEXT "App"
+
+
+// the package version, for the update check
+static const char* const kVersion = "1.0-5";
+static const char* const kRepository = "ojdorson/appfactory";
 
 
 class App : public BApplication {
@@ -79,8 +85,10 @@ public:
 			return;
 		if (fLaunched)
 			PostMessage(B_QUIT_REQUESTED);
-		else
+		else {
 			_ShowWindow();
+			Updater::Start("AppFactory", kRepository, kVersion);
+		}
 	}
 
 	virtual void AboutRequested()

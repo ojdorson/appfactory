@@ -121,8 +121,16 @@ Trash.
 Each app adds under a megabyte, plus its own logins and history. Its cache is limited to
 250 MB.
 
-## Uninstalling
+## Updating and uninstalling
 
-Remove your apps here first, then uninstall AppFactory in HaikuDepot or with
+AppFactory doesn't install updates itself. The first time it runs it asks whether to look for a
+newer version from time to time. **App > Check for updates** asks right away. The quiet check runs
+every day, week or month, as you choose under **Updates** in Preferences, and shows one
+notification when a newer version is out; click it to open the download page. GitHub sees your
+internet address and the name and version of AppFactory, nothing else. New versions are on the
+[releases page](https://github.com/ojdorson/appfactory/releases). Double-click the downloaded
+.hpkg to install it, or use `pkgman install /path/to/the-downloaded.hpkg`.
+
+To uninstall, remove your apps here first, then uninstall AppFactory in HaikuDepot or with
 `pkgman uninstall appfactory`. Apps you leave behind stay in the Deskbar menu but no longer
 open.
