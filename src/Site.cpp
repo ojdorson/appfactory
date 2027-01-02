@@ -169,7 +169,7 @@ Site::RenameOldGroup()
 	BPath menu = UserPath(B_USER_DESKBAR_DIRECTORY, "Applications");
 	BEntry old(BPath(menu.Path(), kOldGroupName).Path());
 	if (Grouped() && old.IsDirectory() && !BEntry(BPath(menu.Path(), kGroupName).Path()).Exists())
-		old.Rename(kGroupName);
+		old.Rename(BPath(menu.Path(), kGroupName).Path());
 }
 
 
