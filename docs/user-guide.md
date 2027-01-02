@@ -37,34 +37,30 @@ tray. Click it for a menu of all your apps; **App Factory…** opens the main wi
 ![The tray menu](screenshots/tray-menu.png)
 
 **Launcher shortcut…**, also in the **App** menu, sets keys that open a launcher at the
-mouse pointer, from anywhere. Click an app, or type part of its name to narrow the list,
-use Backspace to correct it, and press Enter to open the highlighted one. Esc clears what you
-have typed, and closes the launcher when nothing is typed.
+mouse pointer, from anywhere: your apps as icons around the pointer (see The ring, below).
 
 A key that types or edits needs Ctrl, Alt or Win with it. Keys such as F1 to F12, Home,
 End or a media key work on their own. A key another shortcut already uses never reaches
 App Factory, so nothing happens when you press it. **Clear** removes yours.
 
 The shortcut is an ordinary entry in Haiku's **Shortcuts** preferences, running
-`AppFactory --menu` for the list or `AppFactory --ring` for the ring (below), so you can change
-it there too. A shortcut set to the ring stays the ring when you change its keys in App Factory. Close Shortcuts first if you set it
+`AppFactory --ring`, so you can change it there too. Close Shortcuts first if you set it
 in App Factory.
 
-![Setting the launcher shortcut](screenshots/launcher-shortcut.png)
-
-![The launcher](screenshots/launcher.png)
+[RadLauncher](https://github.com/ojdorson/radlauncher) is a fuller launcher with the same look:
+pools of apps, folders, terminal sessions and scripts, each with its own key. It shows your App
+Factory apps as a pool of their own, and can use the same key. If it takes the key, the window
+shows that RadLauncher has it, and pressing new keys there gives App Factory a key of its own.
 
 ### The ring
 
-`AppFactory --ring` opens the apps as squares around the mouse pointer instead of a list:
-eight in the first ring, sixteen in the next, with the middle left empty for the pointer.
-Click a square to open its app, or press **1** to **9** to open one of the first nine.
+`AppFactory --ring` opens the apps as icons around the mouse pointer, on a dark panel: eight
+in the first ring, sixteen in the next, with the middle left empty for the pointer.
+Click an icon to open its app, or press **1** to **9** to open one of the first nine.
 Type part of a name and the other squares dim while the first match is highlighted and tinted;
 Backspace corrects it and Enter opens the highlighted app. The arrow keys move the
-highlight. Drag an app onto another square to put it where you want it; the places are kept.
+highlight. Drag an app onto another place to put it where you want it; the places are kept.
 Esc closes the ring.
-
-![The ring](screenshots/ring.png)
 
 App Factory doesn't need to be running for your apps to work. It does need to stay where
 you installed it.

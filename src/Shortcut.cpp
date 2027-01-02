@@ -2,11 +2,7 @@
 
 #include <Application.h>
 #include <Button.h>
-#include <Bitmap.h>
-#include <DataIO.h>
-#include <RadioButton.h>
-#include <Resources.h>
-#include <TranslationUtils.h>
+#include <GroupLayout.h>
 #include <View.h>
 #include <Catalog.h>
 #include <Directory.h>
@@ -20,6 +16,8 @@
 #include <String.h>
 #include <StringView.h>
 
+#include "LinkView.h"
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -29,8 +27,6 @@
 
 
 static const uint32 kClear = 'sclr';
-static const uint32 kChooseList = 'slst';
-static const uint32 kChooseRing = 'srng';
 // in the order the Shortcuts add-on keeps them
 static const uint32 kModifiers[] = { B_SHIFT_KEY, B_CONTROL_KEY, B_COMMAND_KEY, B_OPTION_KEY };
 static const int32 kModifierCount = 4;
@@ -64,28 +60,6 @@ ReadSettings(BMessage& settings)
 	if (file.InitCheck() != B_OK)
 		return file.InitCheck();
 	return settings.Unflatten(&file);
-}
-
-
-static BPath
-StylePath()
-{
-	BPath path;
-	find_directory(B_USER_SETTINGS_DIRECTORY, &path);
-	path.Append("AppFactory/launcher");
-	return path;
-}
-
-
-// "--menu" for the list, "--ring" for the ring
-static BString
-SavedOption()
-{
-	BFile file(StylePath().Path(), B_READ_ONLY);
-	char text[16] = "";
-	ssize_t size = file.Read(text, sizeof(text) - 1);
-	text[size > 0 ? size : 0] = '\0';
-	return BString(text) == "--ring" ? "--ring" : "--menu";
 }
 
 
@@ -160,19 +134,6 @@ KeyName(int32 key)
 		return name;
 	}
 	return name.ToUpper();
-}
-
-
-static bool
-RingChosen()
-{
-	BMessage settings, spec;
-	ReadSettings(settings);
-	for (int32 i = 0; settings.FindMessage("spec", i, &spec) == B_OK; i++) {
-		if (IsOurs(spec))
-			return BString(spec.GetString("command", "")).EndsWith("--ring");
-	}
-	return SavedOption() == "--ring";
 }
 
 
@@ -255,12 +216,8 @@ SetKeys(int32 key, uint32 modifiers)
 	if (status != B_OK)
 		return status;
 
-	// the entry keeps the kind of launcher it had
-	BString option = SavedOption();
 	for (int32 i = 0; settings.FindMessage("spec", i, &spec) == B_OK; i++) {
 		if (IsOurs(spec)) {
-			option = BString(spec.GetString("command", "")).EndsWith("--ring")
-				? "--ring" : "--menu";
 			settings.RemoveData("spec", i--);
 		} else if (key >= 0 && SameKeys(spec, key, modifiers))
 			return B_NAME_IN_USE;
@@ -271,7 +228,7 @@ SetKeys(int32 key, uint32 modifiers)
 		status = be_app->GetAppInfo(&info);
 		if (status != B_OK)
 			return status;
-		BMessage ours = MakeSpec(BPath(&info.ref).Path(), option.String(), key, modifiers);
+		BMessage ours = MakeSpec(BPath(&info.ref).Path(), "--ring", key, modifiers);
 		settings.AddMessage("spec", &ours);
 	}
 
@@ -279,89 +236,29 @@ SetKeys(int32 key, uint32 modifiers)
 }
 
 
-// the keys stay; the entry opens the other kind of launcher
-static status_t
-SetOption(const char* option)
-{
-	BPath path = StylePath();
-	BPath folder;
-	path.GetParent(&folder);
-	create_directory(folder.Path(), 0755);
-	BFile saved(path.Path(), B_WRITE_ONLY | B_CREATE_FILE | B_ERASE_FILE);
-	status_t status = saved.InitCheck();
-	if (status == B_OK)
-		status = saved.Write(option, strlen(option)) < 0 ? B_ERROR : B_OK;
-	if (status != B_OK)
-		return status;
+static const char* const kRadLauncher = "application/x-vnd.OJDorson-RadLauncher";
 
-	BMessage settings, spec;
-	status = ReadSettings(settings);
-	if (status != B_OK)
-		return status;
-	bool changed = false;
-	for (int32 i = 0; settings.FindMessage("spec", i, &spec) == B_OK; i++) {
-		if (!IsOurs(spec))
-			continue;
-		BString command(spec.GetString("command", ""));
-		command.Truncate(command.FindLast(' ') + 1);
-		command << option;
-		BMessage actuator;
-		spec.FindMessage("act", &actuator);
-		spec.ReplaceString("command", command);
-		actuator.ReplaceString("largv", 1, option);
-		spec.ReplaceMessage("act", &actuator);
-		settings.ReplaceMessage("spec", i, &spec);
-		changed = true;
-	}
-	return changed ? WriteSettings(settings) : B_OK;
+
+static bool
+RadLauncherInstalled()
+{
+	entry_ref ref;
+	return be_roster->FindApp(kRadLauncher, &ref) == B_OK;
 }
 
 
-// a picture of one kind of launcher; a click chooses it
-class Preview : public BView {
-public:
-	Preview(int32 resource, uint32 what)
-		:
-		BView("preview", B_WILL_DRAW),
-		fWhat(what),
-		fBitmap(NULL)
-	{
-		size_t size;
-		const void* data = BApplication::AppResources()->LoadResource(B_RAW_TYPE, resource,
-			&size);
-		if (data != NULL) {
-			BMemoryIO stream(data, size);
-			fBitmap = BTranslationUtils::GetBitmap(&stream);
-		}
-		BSize picture = fBitmap != NULL ? fBitmap->Bounds().Size() : BSize(0, 0);
-		SetExplicitMinSize(BSize(picture.width + 3, picture.height + 3));
-		SetExplicitMaxSize(BSize(picture.width + 3, picture.height + 3));
-		SetViewUIColor(B_PANEL_BACKGROUND_COLOR);
+// whether RadLauncher has a key of its own entry, which is how it looks when it took ours
+static bool
+RadLauncherHasKeys()
+{
+	BMessage settings, spec;
+	ReadSettings(settings);
+	for (int32 i = 0; settings.FindMessage("spec", i, &spec) == B_OK; i++) {
+		if (BString(spec.GetString("command", "")).EndsWith("RadLauncher --ring"))
+			return true;
 	}
-
-	~Preview()
-	{
-		delete fBitmap;
-	}
-
-	virtual void Draw(BRect)
-	{
-		if (fBitmap == NULL)
-			return;
-		DrawBitmap(fBitmap, BPoint(1, 1));
-		SetHighColor(tint_color(ui_color(B_PANEL_BACKGROUND_COLOR), B_DARKEN_2_TINT));
-		StrokeRect(BRect(0, 0, fBitmap->Bounds().Width() + 2, fBitmap->Bounds().Height() + 2));
-	}
-
-	virtual void MouseDown(BPoint)
-	{
-		Window()->PostMessage(fWhat);
-	}
-
-private:
-	uint32		fWhat;
-	BBitmap*	fBitmap;
-};
+	return false;
+}
 
 
 ShortcutWindow::ShortcutWindow()
@@ -374,10 +271,6 @@ ShortcutWindow::ShortcutWindow()
 	fCurrent->SetExplicitMinSize(BSize(be_plain_font->Size() * 28, B_SIZE_UNSET));
 	fCurrent->SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, B_SIZE_UNSET));
 
-	fList = new BRadioButton("list", B_TRANSLATE("List"), new BMessage(kChooseList));
-	fRing = new BRadioButton("ring", B_TRANSLATE("Ring"), new BMessage(kChooseRing));
-	(RingChosen() ? fRing : fList)->SetValue(B_CONTROL_ON);
-
 	BLayoutBuilder::Group<>(this, B_VERTICAL)
 		.SetInsets(B_USE_WINDOW_INSETS)
 		.Add(new BStringView("ask",
@@ -386,22 +279,19 @@ ShortcutWindow::ShortcutWindow()
 			.Add(fCurrent)
 			.Add(new BButton(B_TRANSLATE("Clear"), new BMessage(kClear)))
 		.End()
-		.AddStrut(B_USE_DEFAULT_SPACING)
-		.Add(new BStringView("kind", B_TRANSLATE("What it looks like:")))
-		.AddGroup(B_HORIZONTAL, B_USE_BIG_SPACING)
-			.AddGroup(B_VERTICAL, B_USE_HALF_ITEM_SPACING)
-				.Add(fList)
-				.Add(new Preview(100, kChooseList))
-				.AddGlue()
-			.End()
-			.AddGroup(B_VERTICAL, B_USE_HALF_ITEM_SPACING)
-				.Add(fRing)
-				.Add(new Preview(101, kChooseRing))
-			.End()
-		.End()
-		.AddStrut(B_USE_DEFAULT_SPACING)
-		.Add(new BStringView("more",
-			B_TRANSLATE("For a full-featured, configurable launcher, check App Factory's GitHub page.")));
+		.AddStrut(B_USE_DEFAULT_SPACING);
+	BGroupLayout* layout = (BGroupLayout*)GetLayout();
+	if (RadLauncherInstalled()) {
+		layout->AddView(new BStringView("also", B_TRANSLATE("RadLauncher shows these apps as "
+			"a pool too, and can use this key.")));
+		layout->AddView(new BStringView("taken", B_TRANSLATE("If it takes the key, press new "
+			"keys here to give App Factory its own.")));
+	} else {
+		layout->AddView(new BStringView("more", B_TRANSLATE("For pools of apps, terminal "
+			"sessions, scripts and more, there is RadLauncher:")));
+		layout->AddView(new LinkView("github.com/ojdorson/radlauncher",
+			"https://github.com/ojdorson/radlauncher"));
+	}
 
 	_Show();
 	CenterOnScreen();
@@ -445,12 +335,6 @@ ShortcutWindow::MessageReceived(BMessage* message)
 	if (message->what == kClear) {
 		SetKeys(-1, 0);
 		_Show();
-	} else if (message->what == kChooseList || message->what == kChooseRing) {
-		bool ring = message->what == kChooseRing;
-		fList->SetValue(ring ? B_CONTROL_OFF : B_CONTROL_ON);
-		fRing->SetValue(ring ? B_CONTROL_ON : B_CONTROL_OFF);
-		if (SetOption(ring ? "--ring" : "--menu") != B_OK)
-			_Show(B_TRANSLATE("The shortcut could not be saved."));
 	} else
 		BWindow::MessageReceived(message);
 }
@@ -461,5 +345,7 @@ ShortcutWindow::_Show(const char* problem)
 {
 	BString text(B_TRANSLATE("Shortcut: %keys%"));
 	text.ReplaceFirst("%keys%", CurrentKeys());
+	if (problem == NULL && CurrentKeys() == B_TRANSLATE("None") && RadLauncherHasKeys())
+		problem = B_TRANSLATE("RadLauncher has this key. Press new keys.");
 	fCurrent->SetText(problem != NULL ? problem : text.String());
 }

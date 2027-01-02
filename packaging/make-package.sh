@@ -13,12 +13,9 @@ app="$stage/apps/AppFactory"
 mkdir -p "$app" "$stage/data/deskbar/menu/Applications" \
 	"$stage/documentation/packages/appfactory"
 cp -a objects.*/AppFactory objects.*/libfactoryshim.so "$app/"
-# strip drops the resources (icon, version), so they go back in afterwards, with the
-# pictures the shortcut window shows
+# strip drops the resources (icon, version), so they go back in afterwards
 strip "$app/AppFactory"
-xres -o "$app/AppFactory" objects.*/AppFactory.rsrc \
-	-a RAWT:100:"launcher list" res/launcher-list.png \
-	-a RAWT:101:"launcher ring" res/launcher-ring.png
+xres -o "$app/AppFactory" objects.*/AppFactory.rsrc
 mimeset -f "$app/AppFactory"
 ln -s ../../../../apps/AppFactory/AppFactory "$stage/data/deskbar/menu/Applications/App Factory"
 cp README.md LICENSE docs/user-guide.md docs/index.html "$stage/documentation/packages/appfactory/"

@@ -19,6 +19,7 @@
 #include <algorithm>
 #include <ctype.h>
 #include <math.h>
+#include <string.h>
 #include <vector>
 
 #include "Icon.h"
@@ -30,6 +31,7 @@ static const uint32 kIdle = 'ridl';
 static const uint32 kSaveSlots = 'rslt';
 static const int32 kFirstRing = 8;
 static const bigtime_t kIdleTime = 10000000;
+static const int32 kGlowPad = 10;
 
 
 struct RingItem {
@@ -37,7 +39,7 @@ struct RingItem {
 	BString		id;
 	BBitmap*	icon;
 	BBitmap*	shadow;
-	BBitmap*	light;
+	BBitmap*	glow;
 	int32		slot;
 	BRect		cell;
 };
@@ -68,18 +70,19 @@ public:
 		for (RingItem& item : fItems) {
 			delete item.icon;
 			delete item.shadow;
-			delete item.light;
+			delete item.glow;
 		}
 	}
 
 	void SetBackdrop(BBitmap* backdrop)
 	{
 		fBackdrop = backdrop;
+		_FindShade();
 	}
 
 	void Add(const char* name, const char* id, BBitmap* icon)
 	{
-		fItems.push_back({name, id, icon, _Tinted(icon, 0, 110), _Tinted(icon, 255, 130), -1, BRect()});
+		fItems.push_back({name, id, icon, _Tinted(icon, 0, 110), _Glow(icon), -1, BRect()});
 	}
 
 	int32 Layers() const
@@ -137,18 +140,17 @@ public:
 
 	virtual void Draw(BRect)
 	{
-		rgb_color panel = ui_color(B_PANEL_BACKGROUND_COLOR);
-		rgb_color base = ui_color(B_CONTROL_BACKGROUND_COLOR);
-		// the empty squares show the desktop as it was when the ring opened
+		// dark, with just enough of the desktop showing through to feel like part of it
 		if (fBackdrop != NULL) {
 			DrawBitmap(fBackdrop, BPoint(0, 0));
 			SetDrawingMode(B_OP_ALPHA);
-			SetHighColor(panel.red, panel.green, panel.blue, 70);
+			SetHighColor(fShade.red, fShade.green, fShade.blue, 226);
 			FillRect(Bounds());
 		} else {
-			SetHighColor(panel);
+			SetHighColor(fShade);
 			FillRect(Bounds());
 		}
+		SetDrawingMode(B_OP_COPY);
 		for (size_t i = 0; i < fItems.size(); i++) {
 			const RingItem& item = fItems[i];
 			if (!item.cell.IsValid())
@@ -158,21 +160,16 @@ public:
 			bool dim = !fTyped.IsEmpty() && !_Matches(item);
 			bool current = i == (size_t)fCurrent && !dim;
 			bool pressed = current && fDown == (int32)i;
-			BRect button = item.cell.InsetByCopy(4, 4);
-			_DrawButton(button, base, current, pressed, dim);
 
 			if (item.icon != NULL) {
 				BPoint at((item.cell.left + item.cell.right - fIconSize) / 2,
-					(item.cell.top + item.cell.bottom - fIconSize) / 2);
-				// pressed in, one step down
+					(item.cell.top + item.cell.bottom - fIconSize) / 2 - 5);
 				if (pressed)
 					at += BPoint(1, 1);
 				SetDrawingMode(B_OP_ALPHA);
 				SetBlendingMode(B_PIXEL_ALPHA, B_ALPHA_OVERLAY);
-				if (item.light != NULL)
-					DrawBitmap(item.light, at + BPoint(-1, -1));
-				if (item.shadow != NULL)
-					DrawBitmap(item.shadow, at + BPoint(1, 1));
+				if (current && item.glow != NULL)
+					DrawBitmap(item.glow, at - BPoint(kGlowPad, kGlowPad));
 				if (dim) {
 					SetHighColor(0, 0, 0, 90);
 					SetBlendingMode(B_CONSTANT_ALPHA, B_ALPHA_OVERLAY);
@@ -180,9 +177,27 @@ public:
 				DrawBitmap(item.icon, at);
 				SetDrawingMode(B_OP_COPY);
 			}
+			{
+				// the name, under the icon
+				BString name(item.name);
+				SetFont(be_bold_font);
+				SetFontSize(be_plain_font->Size() * 0.85f);
+				TruncateString(&name, B_TRUNCATE_END, item.cell.Width() - 8);
+				font_height height;
+				GetFontHeight(&height);
+				BPoint at((item.cell.left + item.cell.right - StringWidth(name)) / 2,
+					item.cell.bottom - 7 - height.descent + (pressed ? 1 : 0));
+				SetDrawingMode(B_OP_ALPHA);
+				SetHighColor(0, 0, 0, dim ? 60 : 170);
+				DrawString(name, at + BPoint(1, 1));
+				SetHighColor(255, 255, 255, dim ? 110 : current ? 255 : 225);
+				DrawString(name, at);
+				SetFont(be_plain_font);
+				SetDrawingMode(B_OP_COPY);
+			}
 			if (i < 9 && fTyped.IsEmpty()) {
-				SetDrawingMode(B_OP_OVER);
-				SetHighColor(ui_color(B_PANEL_TEXT_COLOR));
+				SetDrawingMode(B_OP_ALPHA);
+				SetHighColor(255, 255, 255, 140);
 				char digit[2] = { char('1' + i), 0 };
 				SetFontSize(be_plain_font->Size() * 0.8f);
 				DrawString(digit, BPoint(item.cell.left + 9, item.cell.top + 18));
@@ -211,32 +226,28 @@ public:
 			}
 		}
 
-		// the highlighted name, or what has been typed, in the middle square
-		SetDrawingMode(B_OP_OVER);
-		SetHighColor(ui_color(B_PANEL_TEXT_COLOR));
-		SetFontSize(be_plain_font->Size() * 0.85f);
+		// what has been typed, or the highlighted name, or the launcher's own name
 		BString label = fTyped;
 		if (label.IsEmpty() && fCurrent >= 0)
 			label = fItems[fCurrent].name;
+		else if (label.IsEmpty())
+			label = "App Factory";
+		SetFontSize(be_plain_font->Size() * 0.85f);
 		BRect middle(_CellFor(0, 0));
 		TruncateString(&label, B_TRUNCATE_END, middle.Width() - 8);
 		float width = StringWidth(label);
-		if (!label.IsEmpty()) {
-			SetDrawingMode(B_OP_ALPHA);
-			SetHighColor(panel.red, panel.green, panel.blue, 235);
-			BRect pill((middle.left + middle.right - width) / 2 - 6, 0, 0, 0);
-			float center = (middle.top + middle.bottom) / 2;
-			pill.right = pill.left + width + 12;
-			pill.top = center - fIconSize * 0.4f;
-			pill.bottom = center + fIconSize * 0.4f;
-			FillRoundRect(pill, 6, 6);
-			SetDrawingMode(B_OP_OVER);
-			SetHighColor(ui_color(B_PANEL_TEXT_COLOR));
-		}
 		font_height height;
 		GetFontHeight(&height);
+		float center = (middle.top + middle.bottom) / 2;
+		SetDrawingMode(B_OP_ALPHA);
+		SetHighColor(fShade.red, fShade.green, fShade.blue, 215);
+		BRect pill((middle.left + middle.right - width) / 2 - 6, center - fIconSize * 0.4f,
+			(middle.left + middle.right + width) / 2 + 6, center + fIconSize * 0.4f);
+		FillRoundRect(pill, 6, 6);
+		SetDrawingMode(B_OP_OVER);
+		SetHighColor(255, 255, 255);
 		DrawString(label, BPoint((middle.left + middle.right - width) / 2,
-			(middle.top + middle.bottom + height.ascent - height.descent) / 2));
+			center + (height.ascent - height.descent) / 2));
 		SetFont(be_plain_font);
 		SetDrawingMode(B_OP_COPY);
 	}
@@ -370,52 +381,91 @@ private:
 		Window()->PostMessage(&saved);
 	}
 
-	void _DrawButton(BRect rect, rgb_color base, bool current, bool pressed, bool dim)
+	// the colour of the desktop under the ring, taken down to a dark tone
+	void _FindShade()
 	{
-		SetDrawingMode(B_OP_ALPHA);
-		if (!pressed) {
-			SetHighColor(0, 0, 0, 70);
-			FillRoundRect(rect.OffsetByCopy(0, 2), 7, 7);
-			SetHighColor(0, 0, 0, 40);
-			FillRoundRect(rect.OffsetByCopy(0, 3).InsetByCopy(1, 0), 7, 7);
-		}
-		if (current)
-			base = mix_color(base, ui_color(B_KEYBOARD_NAVIGATION_COLOR), 110);
-		rgb_color top = tint_color(base, current ? B_LIGHTEN_1_TINT : B_LIGHTEN_2_TINT);
-		rgb_color bottom = tint_color(base, pressed ? B_DARKEN_1_TINT : B_DARKEN_2_TINT);
-		if (pressed)
-			std::swap(top, bottom);
-		if (dim) {
-			top.alpha = bottom.alpha = 120;
-		}
-		BGradientLinear gradient(rect.LeftTop(), rect.LeftBottom());
-		gradient.AddColor(top, 0);
-		gradient.AddColor(bottom, 255);
-		FillRoundRect(rect, 7, 7, gradient);
-
-		// lit from above: a light inner edge, a dark outer one
-		rgb_color edge = tint_color(base, B_DARKEN_4_TINT);
-		edge.alpha = dim ? 120 : 255;
-		SetHighColor(edge);
-		SetPenSize(1);
-		StrokeRoundRect(rect, 7, 7);
-		if (current) {
-			// a halo fading outwards, then a solid ring on the edge
-			rgb_color glow = tint_color(ui_color(B_KEYBOARD_NAVIGATION_COLOR), B_LIGHTEN_1_TINT);
-			for (int32 i = 4; i >= 1; i--) {
-				glow.alpha = 230 / (i + 1);
-				SetHighColor(glow);
-				StrokeRoundRect(rect.InsetByCopy(-i, -i), 7 + i, 7 + i);
+		fShade = (rgb_color){ 26, 30, 38, 255 };
+		if (fBackdrop == NULL
+			|| (fBackdrop->ColorSpace() != B_RGB32 && fBackdrop->ColorSpace() != B_RGBA32))
+			return;
+		BRect bounds = fBackdrop->Bounds();
+		int32 width = bounds.IntegerWidth() + 1;
+		int32 height = bounds.IntegerHeight() + 1;
+		const uint8* bits = (const uint8*)fBackdrop->Bits();
+		int32 red = 0, green = 0, blue = 0, count = 0;
+		for (int32 y = height / 32; y < height; y += height / 16 + 1) {
+			for (int32 x = width / 32; x < width; x += width / 16 + 1) {
+				const uint8* pixel = bits + y * fBackdrop->BytesPerRow() + x * 4;
+				blue += pixel[0];
+				green += pixel[1];
+				red += pixel[2];
+				count++;
 			}
-			SetHighColor(ui_color(B_KEYBOARD_NAVIGATION_COLOR));
-			SetPenSize(3);
-			StrokeRoundRect(rect.InsetByCopy(1, 1), 6, 6);
-			SetPenSize(1);
-		} else if (!pressed) {
-			SetHighColor(255, 255, 255, 200);
-			StrokeRoundRect(rect.InsetByCopy(1, 1), 6, 6);
 		}
-		SetDrawingMode(B_OP_COPY);
+		if (count == 0)
+			return;
+		fShade.red = 10 + red / count * 0.24f;
+		fShade.green = 10 + green / count * 0.24f;
+		fShade.blue = 10 + blue / count * 0.24f;
+	}
+
+	// a soft halo that follows the icon's outline, in the system's highlight colour
+	BBitmap* _Glow(const BBitmap* icon) const
+	{
+		if (icon == NULL)
+			return NULL;
+		int32 width = icon->Bounds().IntegerWidth() + 1;
+		int32 height = icon->Bounds().IntegerHeight() + 1;
+		int32 W = width + 2 * kGlowPad, H = height + 2 * kGlowPad;
+		std::vector<float> field(W * H, 0), spare(W * H, 0);
+		const uint8* bits = (const uint8*)icon->Bits();
+		for (int32 y = 0; y < H; y++) {
+			for (int32 x = 0; x < W; x++) {
+				float most = 0;
+				for (int32 dy = -2; dy <= 2; dy++) {
+					for (int32 dx = -2; dx <= 2; dx++) {
+						int32 sx = x - kGlowPad + dx, sy = y - kGlowPad + dy;
+						if (sx < 0 || sy < 0 || sx >= width || sy >= height)
+							continue;
+						most = std::max(most, bits[sy * icon->BytesPerRow() + sx * 4 + 3] / 255.f);
+					}
+				}
+				field[y * W + x] = most;
+			}
+		}
+		const int32 reach = 4;
+		for (int32 pass = 0; pass < 2; pass++) {
+			for (int32 y = 0; y < H; y++) {
+				for (int32 x = 0; x < W; x++) {
+					float sum = 0;
+					for (int32 d = -reach; d <= reach; d++)
+						sum += field[y * W + std::min(W - 1, std::max((int32)0, x + d))];
+					spare[y * W + x] = sum / (2 * reach + 1);
+				}
+			}
+			for (int32 y = 0; y < H; y++) {
+				for (int32 x = 0; x < W; x++) {
+					float sum = 0;
+					for (int32 d = -reach; d <= reach; d++)
+						sum += spare[std::min(H - 1, std::max((int32)0, y + d)) * W + x];
+					field[y * W + x] = sum / (2 * reach + 1);
+				}
+			}
+		}
+		rgb_color color = ui_color(B_CONTROL_HIGHLIGHT_COLOR);
+		color = tint_color(color, B_LIGHTEN_1_TINT);
+		BBitmap* glow = new BBitmap(BRect(0, 0, W - 1, H - 1), B_RGBA32);
+		uint8* out = (uint8*)glow->Bits();
+		for (int32 y = 0; y < H; y++) {
+			for (int32 x = 0; x < W; x++) {
+				uint8* pixel = out + y * glow->BytesPerRow() + x * 4;
+				pixel[0] = color.blue;
+				pixel[1] = color.green;
+				pixel[2] = color.red;
+				pixel[3] = std::min(255.f, field[y * W + x] * 255 * 2.2f);
+			}
+		}
+		return glow;
 	}
 
 	// the icon's own shape in one color, for an embossed edge
@@ -516,6 +566,7 @@ private:
 	int32					fDown;
 	BString					fTyped;
 	BBitmap*				fBackdrop = NULL;
+	rgb_color				fShade = { 26, 30, 38, 255 };
 	BPoint					fStart;
 	BPoint					fDragPoint;
 	int32					fDragging;

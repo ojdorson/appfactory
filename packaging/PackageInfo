@@ -1,5 +1,5 @@
 name			appfactory
-version			1.0-4
+version			1.0-5
 architecture	x86_64
 summary			"Turns web sites into apps of their own"
 description		"App Factory gives a web site its own name, icon, logins and settings and runs it on Firefox, with a Deskbar tray menu and a keyboard launcher."

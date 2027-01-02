@@ -15,11 +15,8 @@ addons.mozilla.org. They are installed the next time the app starts.
 for its in-app sites, from your Firefox profile.
 
 "Show in Deskbar tray" adds a menu of your apps to the Deskbar, and
-"Launcher shortcut" sets keys that open a keyboard launcher: a list, or a ring of squares
-around the pointer. Type part of a name to narrow the apps, and press Enter. "Group apps in a Deskbar
+"Launcher shortcut" sets keys that open a ring of your apps around the pointer. Type part of a name to narrow the apps, and press Enter. [RadLauncher](https://github.com/ojdorson/radlauncher) is a fuller launcher that shows the same apps and can share the key. "Group apps in a Deskbar
 folder" keeps your apps in a submenu of their own.
-
-![The ring launcher](docs/screenshots/ring.png)
 
 "From site" now also reads a site's web app manifest and uses Google's own icons for its apps.
 "New app defaults" sets what a new app starts with, and `AppFactory --create <address>` makes an

@@ -46,10 +46,7 @@ public:
 			// one at a time; it closes itself when it loses focus
 			if (!fLauncherOpen) {
 				fLauncherOpen = true;
-				if (strcmp(argv[1], "--ring") == 0)
-					(new RingWindow())->Show();
-				else
-					(new LauncherWindow())->Show();
+				(new RingWindow())->Show();
 			}
 			return;
 		}
