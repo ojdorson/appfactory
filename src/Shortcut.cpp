@@ -236,6 +236,33 @@ SetKeys(int32 key, uint32 modifiers)
 }
 
 
+// older versions could set the entry to a list launcher, which is gone
+void
+UseRingEntry()
+{
+	BMessage settings, spec;
+	if (ReadSettings(settings) != B_OK)
+		return;
+	bool changed = false;
+	for (int32 i = 0; settings.FindMessage("spec", i, &spec) == B_OK; i++) {
+		BString command(spec.GetString("command", ""));
+		if (!command.EndsWith("AppFactory --menu"))
+			continue;
+		command.Truncate(command.Length() - 6);
+		command << "--ring";
+		BMessage actuator;
+		spec.FindMessage("act", &actuator);
+		spec.ReplaceString("command", command);
+		actuator.ReplaceString("largv", 1, "--ring");
+		spec.ReplaceMessage("act", &actuator);
+		settings.ReplaceMessage("spec", i, &spec);
+		changed = true;
+	}
+	if (changed)
+		WriteSettings(settings);
+}
+
+
 static const char* const kRadLauncher = "application/x-vnd.OJDorson-RadLauncher";
 
 

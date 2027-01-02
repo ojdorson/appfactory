@@ -24,4 +24,7 @@ private:
 };
 
 
+void	UseRingEntry();
+
+
 #endif	// SHORTCUT_H

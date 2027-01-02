@@ -13,6 +13,7 @@
 #include "Tray.h"
 #include "Launcher.h"
 #include "Ring.h"
+#include "Shortcut.h"
 
 #undef B_TRANSLATION_CONTEXT
 #define B_TRANSLATION_CONTEXT "App"
@@ -71,6 +72,7 @@ public:
 
 	virtual void ReadyToRun()
 	{
+		UseRingEntry();
 		if (fLauncherOpen)
 			return;
 		if (fLaunched)
